@@ -1,0 +1,10 @@
+{
+  "name": "market-pulse-private",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private Market Pulse dashboard with server-side market data proxy",
+  "main": "server.js",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=20"},
+  "dependencies": {"express": "^4.21.2"}
+}
