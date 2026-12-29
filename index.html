@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="apple-touch-icon" href="icon.png.JPG">
+  <meta charset="UTF-8" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://theeeveeemathi-09.github.io/market-pulse/icon.png.JPG">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Market Pulse — US &amp; India Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f7f4fc;
+      color: #252b48;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(167, 243, 208, 0.55), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(191, 219, 254, 0.58), transparent 36%),
+        radial-gradient(circle at 80% 92%, rgba(254, 215, 226, 0.48), transparent 38%),
+        radial-gradient(circle at 15% 88%, rgba(253, 230, 198, 0.42), transparent 35%);
+      background-attachment: fixed;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(196, 181, 253, 0.42);
+      box-shadow: 0 8px 24px -10px rgba(100, 116, 175, 0.14);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      accent-color: #7c9cf5;
+    }
+    .toast-enter {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pastel theme surface & typography harmony */
+    .text-white, .text-slate-100 { color: #222947 !important; }
+    .text-slate-200 { color: #364063 !important; }
+    .text-slate-300 { color: #4b5678 !important; }
+    .text-slate-400 { color: #647091 !important; }
+    .text-slate-500 { color: #7c87a6 !important; }
+
+    .bg-slate-900, .bg-slate-900\/90, .bg-slate-900\/80, .bg-slate-900\/70, .bg-slate-900\/60, .bg-slate-900\/50, .bg-slate-900\/95 {
+      background-color: rgba(246, 243, 255, 0.88) !important;
+    }
+    .bg-slate-800, .bg-slate-800\/80, .bg-slate-800\/70 {
+      background-color: #eee9fb !important;
+    }
+    .hover\:bg-slate-800\/70:hover, .hover\:bg-slate-800\/35:hover, .hover\:bg-slate-700:hover {
+      background-color: #e6e0f8 !important;
+    }
+    .border-slate-800, .border-slate-800\/80, .border-slate-800\/70, .border-slate-800\/60,
+    .border-slate-700, .border-slate-700\/80, .border-slate-700\/70 {
+      border-color: rgba(196, 181, 253, 0.45) !important;
+    }
+    .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(196, 181, 253, 0.35) !important;
+    }
+
+    /* Soft readable pastel accents */
+    .text-emerald-400, .text-emerald-300, .text-emerald-200\/80, .text-emerald-200 { color: #167960 !important; }
+    .bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-500\/10 { background-color: #d9f5ea !important; }
+    .border-emerald-500\/25, .border-emerald-500\/30, .border-emerald-500\/40 { border-color: #9be0c5 !important; }
+
+    .text-rose-400, .text-rose-300, .text-rose-200 { color: #b6405d !important; }
+    .bg-rose-500\/15, .bg-rose-500\/20, .bg-rose-500\/10 { background-color: #fde4ec !important; }
+    .border-rose-500\/25, .border-rose-500\/30 { border-color: #f4b3c5 !important; }
+
+    .text-sky-400, .text-sky-300, .text-sky-300\/90, .text-sky-200\/80 { color: #3664b8 !important; }
+    .bg-sky-500\/15, .bg-sky-500\/20, .bg-sky-500\/10 { background-color: #e0ecff !important; }
+    .border-sky-400\/25, .border-sky-400\/30 { border-color: #b4cdfa !important; }
+
+    .text-orange-300, .text-orange-200\/80 { color: #b55a27 !important; }
+    .bg-orange-500\/15, .bg-orange-500\/20, .bg-orange-500\/10 { background-color: #ffebd9 !important; }
+    .border-orange-500\/25 { border-color: #f6c49e !important; }
+
+    .text-amber-400, .text-amber-300, .text-amber-200\/80, .text-amber-200, .text-amber-100\/90 { color: #9a6510 !important; }
+    .bg-amber-500\/15, .bg-amber-500\/10 { background-color: #fff3d1 !important; }
+    .border-amber-500\/25 { border-color: #f3d487 !important; }
+
+    /* Primary button pastel indigo-sky */
+    .bg-sky-500 { background-color: #93b4f8 !important; color: #1b2548 !important; }
+    .hover\:bg-sky-400:hover { background-color: #7ea3f5 !important; }
+
+    /* Soft shadows on inputs */
+    input[type="text"], input[type="number"] {
+      background-color: #ffffff !important;
+      color: #222947 !important;
+      border-color: #d8d0f0 !important;
+    }
+    input[type="text"]::placeholder, input[type="number"]::placeholder {
+      color: #949eb8 !important;
+    }
+    /* Toast pastel */
+    #toast {
+      background-color: #ffffff !important;
+      color: #222947 !important;
+      border-color: #b4cdfa !important;
+      box-shadow: 0 12px 28px -8px rgba(80, 96, 155, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- Top Lock-Screen Style Status Bar -->
+    <header class="glass rounded-2xl p-4 sm:p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-400">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+          </div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">Global Market Pulse</h1>
+          <span id="marketStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            US: Checking...
+          </span>
+          <span id="indiaStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            NSE: Checking...
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>US: <strong class="text-slate-200 font-medium">Dec 24 close</strong> • India: <strong class="text-slate-200 font-medium">Dec 28, 2026 close</strong></span>
+          <span class="text-slate-600">•</span>
+          <span>Live IST: <span id="istClock" class="tabular text-slate-200 font-medium">--:--:--</span></span>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-400 font-medium">USD/INR</span>
+          <span class="text-slate-500">₹</span>
+          <input id="fxRateInput" type="number" step="0.01" min="50" max="150" value="93.44" style="background:transparent !important;border:0 !important;" class="w-16 text-white font-semibold tabular focus:outline-none text-right" aria-label="USD to INR exchange rate" />
+        </label>
+        <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-700/80 p-0.5 text-xs font-medium" role="group" aria-label="Display currency">
+          <button id="currUsdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 transition">USD $</button>
+          <button id="currInrBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">INR ₹</button>
+        </div>
+        <button id="miniViewToggle" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-sky-400/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span id="miniViewLabel">Mini Card View</span>
+        </button>
+      </div>
+    </header>
+
+
+    <!-- COMPACT MINI-CARD (LOCK-SCREEN STYLE) VIEW -->
+    <section id="miniCardView" class="hidden max-w-md mx-auto space-y-3 py-2">
+      <div class="glass rounded-3xl p-5 text-center space-y-1.5 border border-slate-700/70">
+        <div id="miniClockBig" class="text-4xl font-bold tracking-tight text-white tabular">--:--</div>
+        <div class="text-xs text-slate-400 flex items-center justify-center gap-2 flex-wrap">
+          <span id="miniDateText">Dec 28, 2026</span>
+          <span>•</span>
+          <span id="miniSessionLine">US &amp; NSE status loading</span>
+        </div>
+        <div class="pt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700/80 text-xs">
+          <span class="text-slate-400">USD/INR</span>
+          <span id="miniFxRate" class="font-semibold text-sky-300 tabular">₹93.44</span>
+        </div>
+      </div>
+
+      <div id="miniIndicesStack" class="grid grid-cols-2 gap-2.5"></div>
+
+      <div class="glass rounded-2xl p-3.5 space-y-2">
+        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider flex items-center justify-between">
+          <span>Active Alert Triggers</span>
+          <span id="miniThresholdBadge" class="text-sky-400 tabular">±1.00%</span>
+        </div>
+        <div id="miniAlertsList" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <div class="glass rounded-2xl p-3.5 space-y-2">
+        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Quick Watchlist (USD / INR)</div>
+        <div id="miniWatchlistRows" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <div id="fullDashboardContent" class="space-y-5">
+    <!-- Hero Index Cards -->
+    <section id="indexCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></section>
+
+    <!-- Alert Threshold Strip -->
+    <section class="glass rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1 flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 max-w-md">
+          <span class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-sky-400"></i>
+            Alert Threshold (Daily Move Trigger)
+          </span>
+          <span id="thresholdLabel" class="text-xs font-semibold text-sky-400 tabular">±1.00%</span>
+        </div>
+        <input id="thresholdSlider" type="range" min="0.5" max="5" step="0.25" value="1" class="w-full max-w-md h-1.5 rounded-lg bg-slate-800 cursor-pointer" />
+      </div>
+      <div id="alertSummaryPills" class="flex flex-wrap items-center gap-2 text-xs"></div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Dashboard sections">
+      <button type="button" data-tab="overview" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium bg-sky-500/20 text-sky-300 border border-sky-400/30 transition flex items-center gap-2">
+        <i data-lucide="line-chart" class="w-4 h-4"></i>
+        Overview &amp; Charts
+      </button>
+      <button type="button" data-tab="watchlist" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2">
+        <i data-lucide="list-filter" class="w-4 h-4"></i>
+        Watchlist &amp; Alerts
+      </button>
+      <button type="button" data-tab="india-market" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        Indian Market
+      </button>
+      <button type="button" data-tab="compare" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2">
+        <i data-lucide="git-compare" class="w-4 h-4"></i>
+        US vs India
+      </button>
+      <button type="button" data-tab="sip-planner" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2">
+        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+        SIP &amp; Dip Planner
+      </button>
+      <button type="button" data-tab="invest-guide" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        Where to Invest
+      </button>
+      <button type="button" data-tab="india" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2">
+        <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+        India Investor Calc
+      </button>
+    </nav>
+
+    <!-- TAB 1: Overview & Charts -->
+    <main id="tab-overview" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Monthly Index Chart -->
+        <div class="glass rounded-2xl p-4 sm:p-5 lg:col-span-2 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-white">2026 Monthly Close Trajectory</h2>
+              <p class="text-xs text-slate-400">Dec 2025 through Dec 24, 2026 verified monthly closes</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-900/90 border border-slate-700/80 p-0.5 text-xs font-medium self-start">
+              <button id="chartSpBtn" type="button" class="px-3 py-1 rounded-md bg-emerald-500/20 text-emerald-300 transition">S&amp;P 500</button>
+              <button id="chartDjiBtn" type="button" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">Dow Jones</button>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="indexTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 2026 Key Milestones -->
+        <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <h2 class="text-sm sm:text-base font-semibold text-white">S&amp;P 500 — 2026 Scorecard</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">2026 YTD Return</span>
+              <span class="text-base font-semibold text-emerald-400 tabular mt-0.5 block">+8.6%</span>
+              <span class="text-[11px] text-slate-500">vs 6,845.50 (2025)</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">Deepest Drawdown</span>
+              <span class="text-base font-semibold text-rose-400 tabular mt-0.5 block">−11.8%</span>
+              <span class="text-[11px] text-slate-500">Dec 15, 2026</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">2026 High Close</span>
+              <span class="text-sm font-semibold text-white tabular mt-0.5 block">7,818.93</span>
+              <span class="text-[11px] text-slate-500">Oct 6, 2026</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">2026 Low Close</span>
+              <span class="text-sm font-semibold text-white tabular mt-0.5 block">6,343.72</span>
+              <span class="text-[11px] text-slate-500">Mar 30, 2026</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">Best Day</span>
+              <span class="text-sm font-semibold text-emerald-400 tabular mt-0.5 block">+4.7%</span>
+              <span class="text-[11px] text-slate-500">Nov 23, 2026</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">Worst Day</span>
+              <span class="text-sm font-semibold text-rose-400 tabular mt-0.5 block">−4.4%</span>
+              <span class="text-[11px] text-slate-500">Nov 5, 2026</span>
+            </div>
+          </div>
+          <div class="mt-auto rounded-xl bg-slate-900/50 border border-slate-800/80 p-3 text-xs text-slate-300 leading-relaxed">
+            <span class="font-medium text-white">Dec 24 Sector Leaders:</span> All 11 S&amp;P 500 sectors closed positive — XLC (<span class="text-emerald-400">+1.2%</span>), XLRE (<span class="text-emerald-400">+1.2%</span>), XLF (<span class="text-emerald-400">+1.0%</span>).
+          </div>
+        </div>
+      </div>
+
+      <!-- Mag 7 YTD Bar Chart -->
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">Magnificent Seven — 2026 YTD Performance (%)</h2>
+            <p class="text-xs text-slate-400">Source: Economic Times scorecard as of Dec 28, 2026 (approximate YTD %)</p>
+          </div>
+          <span class="text-xs text-slate-400">AAPL leads (~$4.98T market cap) • NVDA lags</span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="mag7Chart"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: Watchlist & Alert Simulator -->
+    <section id="tab-watchlist" class="tab-panel hidden space-y-5">
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">Your US Watchlist &amp; Move Simulator</h2>
+            <p class="text-xs text-slate-400">Prices shown where cited (Dec 28, 2026 9:47 AM ET); edit any row or simulate swings to test your alert threshold.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="simDropBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">Simulate −2% Drop</button>
+            <button id="simRallyBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">Simulate +1.5% Rally</button>
+            <button id="simResetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition">Reset Snapshot</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+                <th class="py-2.5 pr-3">Ticker</th>
+                <th class="py-2.5 px-3">Price</th>
+                <th class="py-2.5 px-3">Session Move %</th>
+                <th class="py-2.5 px-3">2026 YTD %</th>
+                <th class="py-2.5 px-3">Alert Status</th>
+                <th class="py-2.5 pl-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="watchlistBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+
+        <!-- Add Ticker Form -->
+        <form id="addTickerForm" class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
+          <div>
+            <label for="newSymbol" class="block text-[11px] text-slate-400 mb-1">Ticker Symbol</label>
+            <input id="newSymbol" type="text" required maxlength="8" placeholder="e.g. VOO" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400 uppercase" />
+          </div>
+          <div>
+            <label for="newName" class="block text-[11px] text-slate-400 mb-1">Name</label>
+            <input id="newName" type="text" required maxlength="32" placeholder="Vanguard S&amp;P 500" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label for="newPrice" class="block text-[11px] text-slate-400 mb-1">Price (USD, optional)</label>
+            <input id="newPrice" type="number" step="0.01" min="0" placeholder="e.g. 580.00" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white tabular focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label for="newMove" class="block text-[11px] text-slate-400 mb-1">Session Move %</label>
+            <input id="newMove" type="number" step="0.01" value="0.00" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white tabular focus:outline-none focus:border-sky-400" />
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs py-2.5 px-4 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Add to Watchlist
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: India Investor Calculator -->
+    <section id="tab-india" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- LRS & TCS Calculator -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">LRS &amp; 20% TCS Remittance Calculator</h2>
+            <p class="text-xs text-slate-400">FY 2026–27 India rules: 0% TCS up to ₹10 lakh, 20% on excess; $250,000 annual LRS cap.</p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="remitInrInput" class="block text-xs text-slate-300 mb-1">Planned Annual Remittance (INR ₹)</label>
+              <input id="remitInrInput" type="number" step="10000" min="0" value="1200000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white font-semibold tabular focus:outline-none focus:border-sky-400" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-preset="500000" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 transition">₹5L</button>
+                <button type="button" data-preset="1000000" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 transition">₹10L</button>
+                <button type="button" data-preset="1500000" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 transition">₹15L</button>
+                <button type="button" data-preset="2500000" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 transition">₹25L</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">Bank Forex Markup</span>
+                  <span id="markupLabel" class="text-sky-400 font-semibold tabular">1.0%</span>
+                </div>
+                <input id="markupSlider" type="range" min="0.5" max="3" step="0.1" value="1.0" class="w-full h-1.5 rounded-lg bg-slate-800 cursor-pointer" />
+              </div>
+              <div>
+                <label for="wireFeeInput" class="block text-xs text-slate-300 mb-1">Wire Fee per Transfer (₹)</label>
+                <input id="wireFeeInput" type="number" step="100" min="0" value="1000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white tabular focus:outline-none focus:border-sky-400" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+              <span class="text-slate-400 block">TCS Deducted (Credit)</span>
+              <span id="calcTcs" class="text-base font-semibold text-amber-400 tabular mt-0.5 block">₹40,000</span>
+              <span class="text-[11px] text-slate-500">Adjustable in ITR / Form 12BB</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+              <span class="text-slate-400 block">Forex + Wire Cost</span>
+              <span id="calcFees" class="text-base font-semibold text-rose-300 tabular mt-0.5 block">₹12,600</span>
+              <span class="text-[11px] text-slate-500">Non-refundable bank cost</span>
+            </div>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 col-span-2 flex items-center justify-between">
+              <div>
+                <span class="text-emerald-200/80 block text-[11px]">Estimated USD Invested (after TCS &amp; fees)</span>
+                <span id="calcUsd" class="text-xl font-bold text-emerald-400 tabular">$12,279</span>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[11px]">LRS Limit Used</span>
+                <span id="calcLrsPct" class="text-sm font-semibold text-white tabular">4.9%</span>
+                <span class="text-[10px] text-slate-500 block">of $250,000/FY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- US Estate Tax & Compliance Checklist -->
+        <div class="space-y-5">
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-white">US Estate Tax Risk Check</h2>
+              <p class="text-xs text-slate-400">Non-US residents face up to 40% US estate tax on US-situs assets above $60,000.</p>
+            </div>
+            <div>
+              <label for="portfolioUsdInput" class="block text-xs text-slate-300 mb-1">Current / Target Direct US Portfolio ($ USD)</label>
+              <input id="portfolioUsdInput" type="number" step="5000" min="0" value="45000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-sm text-white font-semibold tabular focus:outline-none focus:border-sky-400" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-400">Exemption Gauge ($60,000 limit)</span>
+                <span id="estatePctLabel" class="font-semibold text-emerald-400 tabular">75% used</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="estateBar" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 75%"></div>
+              </div>
+            </div>
+            <div id="estateMessage" class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-200 leading-relaxed">
+              Within the $60,000 US estate tax exemption threshold.
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-semibold text-white">India Tax &amp; Compliance Checklist</h2>
+            <div id="complianceList" class="space-y-2 text-xs text-slate-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- TAB: US vs India Side-by-Side Comparison -->
+    <section id="tab-compare" class="tab-panel hidden space-y-5">
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">2026 Growth of 100: S&amp;P 500 vs. Nifty 50</h2>
+            <p class="text-xs text-slate-400">Indexed to 100 at start of 2026 (verified quarterly closes &amp; returns)</p>
+          </div>
+          <div class="flex flex-wrap gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>S&amp;P 500: <strong>108.55 (+8.6%)</strong></span>
+            <span class="inline-flex items-center gap-1.5 text-orange-300"><span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Nifty 50: <strong>97.17 (−2.8%)</strong></span>
+          </div>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="compareChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-3 overflow-x-auto">
+        <h3 class="text-sm sm:text-base font-semibold text-white">Side-by-Side Market Scorecard (Dec 2026)</h3>
+        <table class="w-full text-left text-xs sm:text-sm min-w-[540px]">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+              <th class="py-2.5 pr-4">Metric</th>
+              <th class="py-2.5 px-4 text-sky-300">S&amp;P 500 (US)</th>
+              <th class="py-2.5 px-4 text-orange-300">Nifty 50 (India)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70 tabular">
+            <tr><td class="py-2.5 pr-4 text-slate-400">Latest Close</td><td class="py-2.5 px-4 text-white font-semibold">7,430.93 <span class="text-[11px] font-normal text-slate-500">(Dec 24)</span></td><td class="py-2.5 px-4 text-white font-semibold">25,390.65 <span class="text-[11px] font-normal text-slate-500">(Dec 28)</span></td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">2026 YTD Return</td><td class="py-2.5 px-4 text-emerald-400 font-semibold">+8.6% <span class="text-[11px] font-normal text-slate-400">(USD price return)</span></td><td class="py-2.5 px-4 text-rose-400 font-semibold">−2.83% <span class="text-[11px] font-normal text-slate-400">(INR)</span></td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">2026 Q1 / Q2 / Q3 / Q4</td><td class="py-2.5 px-4 text-slate-200">−4.6% / +14.9% / +2.0% / −2.9%</td><td class="py-2.5 px-4 text-slate-200">−14.5% / +6.9% / −5.2% / +12.3%</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">52W / 2026 High</td><td class="py-2.5 px-4 text-slate-200">7,818.93 <span class="text-[11px] text-slate-500">(−4.96% below high)</span></td><td class="py-2.5 px-4 text-slate-200">26,373.20 <span class="text-[11px] text-slate-500">(−3.73% below high)</span></td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">52W / 2026 Low</td><td class="py-2.5 px-4 text-slate-200">6,343.72 <span class="text-[11px] text-slate-500">(Mar 30, 2026)</span></td><td class="py-2.5 px-4 text-slate-200">22,179.90</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">Volatility Gauge (VIX)</td><td class="py-2.5 px-4 text-slate-200">14.82 <span class="text-[11px] text-slate-500">(CBOE VIX)</span></td><td class="py-2.5 px-4 text-slate-200">12.95 <span class="text-[11px] text-slate-500">(India VIX)</span></td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">Trading Hours (IST)</td><td class="py-2.5 px-4 text-slate-200">8:00 PM – 2:30 AM <span class="text-[11px] text-slate-500">(7 PM–1:30 AM DST)</span></td><td class="py-2.5 px-4 text-slate-200">9:15 AM – 3:30 PM</td></tr>
+            <tr><td class="py-2.5 pr-4 text-slate-400">LTCG Tax in India</td><td class="py-2.5 px-4 text-slate-200">12.5% after 24 mo <span class="text-[11px] text-slate-500">(no ₹1.25L exemp.)</span></td><td class="py-2.5 px-4 text-slate-200">12.5% after 12 mo <span class="text-[11px] text-slate-500">(₹1.25L exemp.)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: SIP & Buy the Dip Planner -->
+    <section id="tab-sip-planner" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Planner Inputs -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">SIP &amp; Buy-the-Dip Planner</h2>
+            <p class="text-xs text-slate-400">Split monthly investing between India and US, plus set a target pullback zone.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sipTotalInput" class="block text-xs text-slate-300 mb-1">Monthly Investment (₹ INR)</label>
+              <input id="sipTotalInput" type="number" step="1000" min="1000" value="30000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold text-white tabular focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label for="sipYearsInput" class="block text-xs text-slate-300 mb-1">Horizon (Years)</label>
+              <input id="sipYearsInput" type="number" min="1" max="35" value="10" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold text-white tabular focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">India / US Equity Split</span>
+                <span id="sipSplitLabel" class="font-semibold text-sky-400 tabular">65% India / 35% US</span>
+              </div>
+              <input id="sipSplitSlider" type="range" min="0" max="100" step="5" value="65" class="w-full h-1.5 rounded-lg bg-slate-800 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Dip Reserve (% held for pullbacks)</span>
+                <span id="dipReserveLabel" class="font-semibold text-amber-400 tabular">20%</span>
+              </div>
+              <input id="dipReserveSlider" type="range" min="0" max="50" step="5" value="20" class="w-full h-1.5 rounded-lg bg-slate-800 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Target Pullback % Below High (Buy Zone)</span>
+                <span id="dipTriggerLabel" class="font-semibold text-emerald-400 tabular">−5.0%</span>
+              </div>
+              <input id="dipTriggerSlider" type="range" min="2" max="20" step="0.5" value="5" class="w-full h-1.5 rounded-lg bg-slate-800 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Illustrative Annual Return (Assumed CAGR)</span>
+                <span id="sipCagrLabel" class="font-semibold text-slate-200 tabular">11.0%</span>
+              </div>
+              <input id="sipCagrSlider" type="range" min="6" max="16" step="0.5" value="11" class="w-full h-1.5 rounded-lg bg-slate-800 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-xs">
+            <div class="rounded-xl bg-orange-500/10 border border-orange-500/25 p-2.5">
+              <span class="text-orange-200/80 block text-[10px]">India Core SIP</span>
+              <span id="sipIndiaOut" class="text-sm font-bold text-orange-300 tabular block mt-0.5">₹15,600</span>
+            </div>
+            <div class="rounded-xl bg-sky-500/10 border border-sky-500/25 p-2.5">
+              <span class="text-sky-200/80 block text-[10px]">US Core SIP</span>
+              <span id="sipUsOut" class="text-sm font-bold text-sky-300 tabular block mt-0.5">₹8,400</span>
+              <span id="sipUsUsdOut" class="text-[10px] text-slate-400 tabular block">≈ $90/mo</span>
+            </div>
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-2.5">
+              <span class="text-amber-200/80 block text-[10px]">Dip Reserve</span>
+              <span id="sipReserveOut" class="text-sm font-bold text-amber-300 tabular block mt-0.5">₹6,000</span>
+              <span class="text-[10px] text-slate-400 block">Cash for dips</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buy Zone Monitor + Projection Chart -->
+        <div class="space-y-5">
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Live Dip Buy-Zone Status (vs. 2026 Highs)</h3>
+            <div id="buyZoneCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Illustrative SIP Wealth Projection</h3>
+                <p class="text-[11px] text-slate-400">Sample compounding estimate — not a guaranteed return</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Projected Value</span>
+                <span id="sipFutureVal" class="text-base font-bold text-emerald-400 tabular">₹65.1L</span>
+              </div>
+            </div>
+            <div class="relative h-56 w-full">
+              <canvas id="sipChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Indian Market -->
+    <section id="tab-india-market" class="tab-panel hidden space-y-5">
+      <!-- India Hero Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="glass rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Nifty 50</span><span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/25">NSE</span></div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-2xl font-bold text-white tabular tracking-tight">25,390.65</span>
+            <span class="text-xs font-semibold tabular px-2 py-0.5 rounded-lg border bg-emerald-500/15 text-emerald-300 border-emerald-500/25">+0.44%</span>
+          </div>
+          <span class="text-[11px] text-slate-400">+110.25 pts • Dec 28, 2026 close</span>
+        </div>
+        <div class="glass rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">BSE Sensex</span><span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/25">BSE</span></div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-2xl font-bold text-white tabular tracking-tight">82,519.08</span>
+            <span class="text-xs font-semibold tabular px-2 py-0.5 rounded-lg border bg-emerald-500/15 text-emerald-300 border-emerald-500/25">+0.41%</span>
+          </div>
+          <span class="text-[11px] text-slate-400">+339.88 pts • Dec 28, 2026 close</span>
+        </div>
+        <div class="glass rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">India VIX (Fear)</span><span class="text-[10px] text-slate-500">52W: 8.72–28.91</span></div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-2xl font-bold text-white tabular tracking-tight">12.95</span>
+            <span class="text-xs font-semibold tabular px-2 py-0.5 rounded-lg border bg-rose-500/15 text-rose-300 border-rose-500/25">+2.29%</span>
+          </div>
+          <span class="text-[11px] text-slate-400">Prev close: 12.66 • Low volatility zone</span>
+        </div>
+        <div class="glass rounded-2xl p-4 flex flex-col gap-2">
+          <span class="text-xs font-medium text-slate-400">Broader Market (Dec 28)</span>
+          <div class="space-y-1.5 mt-0.5 text-xs">
+            <div class="flex items-center justify-between"><span class="text-slate-300">Midcap 100</span><span class="font-semibold text-emerald-400 tabular">+0.35%</span></div>
+            <div class="flex items-center justify-between"><span class="text-slate-300">Smallcap 100</span><span class="font-semibold text-rose-400 tabular">−0.38%</span></div>
+          </div>
+          <span class="text-[11px] text-slate-500 mt-auto">IT +0.9%, Realty +0.9%, Pvt Bank +0.6%</span>
+        </div>
+      </div>
+
+      <!-- Charts & Valuation Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="glass rounded-2xl p-4 sm:p-5 lg:col-span-2 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-white">Nifty 50 Performance</h2>
+              <p id="niftyChartSubtitle" class="text-xs text-slate-400">December 2026 daily closing trend (Dec 10 – Dec 28)</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-900/90 border border-slate-700/80 p-0.5 text-xs font-medium self-start">
+              <button id="niftyDailyBtn" type="button" class="px-3 py-1 rounded-md bg-orange-500/20 text-orange-300 transition">Dec Daily</button>
+              <button id="niftyQtrBtn" type="button" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">2026 Quarters</button>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="niftyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <h2 class="text-sm sm:text-base font-semibold text-white">Nifty 50 — Valuation &amp; Returns</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">P/E Ratio</span>
+              <span class="text-base font-semibold text-white tabular mt-0.5 block">20.7</span>
+              <span class="text-[11px] text-slate-500">P/B: 3.1 • Div: 1.4%</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">2026 YTD</span>
+              <span class="text-base font-semibold text-rose-400 tabular mt-0.5 block">−2.83%</span>
+              <span class="text-[11px] text-slate-500">1Y: −2.50%</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">52W High / Low</span>
+              <span class="text-xs font-semibold text-white tabular mt-1 block">26,373 / 22,180</span>
+              <span class="text-[11px] text-slate-500">3.73% below high</span>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
+              <span class="text-slate-400 block">Long-Term Returns</span>
+              <span class="text-xs font-semibold text-emerald-400 tabular mt-1 block">3Y: +17.25%</span>
+              <span class="text-[11px] text-slate-500">5Y: +48.6% • 10Y: +216%</span>
+            </div>
+          </div>
+          <div class="mt-auto rounded-xl bg-slate-900/60 border border-slate-800/80 p-3 text-xs space-y-1.5">
+            <div class="font-medium text-white">Commodities Snapshot (Dec 28)</div>
+            <div class="flex justify-between text-slate-300"><span>MCX Gold (Feb '27)</span><span class="tabular">₹1,24,931 / 10g <span class="text-rose-400">−0.33%</span></span></div>
+            <div class="flex justify-between text-slate-300"><span>MCX Silver (Mar '27)</span><span class="tabular">₹1,48,573 / kg <span class="text-rose-400">−1.04%</span></span></div>
+            <div class="flex justify-between text-slate-300"><span>Brent Crude (Mar '27)</span><span class="tabular">$88.60 / bbl</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Gainers & Losers -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-emerald-400 flex items-center gap-1.5"><i data-lucide="arrow-up-right" class="w-4 h-4"></i>Nifty 50 Top Gainers (Dec 28)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Dr. Reddy's Labs</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹1,357.20</span><span class="font-semibold text-emerald-400">+2.08%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Max Healthcare</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹1,115.30</span><span class="font-semibold text-emerald-400">+1.84%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Adani Ports &amp; SEZ</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹1,827.20</span><span class="font-semibold text-emerald-400">+1.66%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">ICICI Bank</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹1,650.70</span><span class="font-semibold text-emerald-400">+1.27%</span></div></div>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-rose-400 flex items-center gap-1.5"><i data-lucide="arrow-down-right" class="w-4 h-4"></i>Nifty 50 Top Losers (Dec 28)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Tata Consumer</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹1,120.30</span><span class="font-semibold text-rose-400">−1.73%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Shriram Finance</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹861.00</span><span class="font-semibold text-rose-400">−1.30%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Adani Enterprises</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹2,262.70</span><span class="font-semibold text-rose-400">−1.05%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">BSE Ltd</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹4,212.10</span><span class="font-semibold text-rose-400">−0.92%</span></div></div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80"><div><span class="font-semibold text-white">Maruti Suzuki</span></div><div class="text-right tabular"><span class="text-slate-200 mr-2">₹13,150.00</span><span class="font-semibold text-rose-400">−0.61%</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Where to Invest -->
+    <section id="tab-invest-guide" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Sample Allocation Doughnut -->
+        <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">Illustrative India + US Split</h2>
+            <p class="text-xs text-slate-400">Sample model allocation by risk profile (for education only)</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-700/80 p-0.5 text-xs font-medium self-start" role="group" aria-label="Risk profile">
+            <button type="button" data-risk="conservative" class="risk-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Conservative</button>
+            <button type="button" data-risk="balanced" class="risk-btn px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 transition">Balanced</button>
+            <button type="button" data-risk="growth" class="risk-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Growth</button>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="allocChart"></canvas>
+          </div>
+          <div id="allocLegend" class="grid grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <!-- Where to Invest Action Cards -->
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-orange-300 bg-orange-500/15 border border-orange-500/25 px-2 py-0.5 rounded-full">India Core</span>
+              <span class="text-[11px] text-slate-400">Low-cost INR SIP</span>
+            </div>
+            <h3 class="text-sm font-semibold text-white">Nifty 50 / Flexi-Cap Index Funds</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">With Nifty 50 trading near a <strong>20.7 P/E</strong> and down <strong>~2.8% YTD</strong> in 2026, staggered monthly SIPs into Nifty 50 / Nifty Next 50 index funds capture domestic earnings compounding without single-stock risk.</p>
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-sky-300 bg-sky-500/15 border border-sky-500/25 px-2 py-0.5 rounded-full">US Core</span>
+              <span class="text-[11px] text-slate-400">Global Diversification</span>
+            </div>
+            <h3 class="text-sm font-semibold text-white">S&amp;P 500 or Ireland UCITS ETFs</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Broad US index ETFs give exposure to global tech and USD appreciation (~₹93.44/USD). If scaling past <strong>$60,000</strong>, Ireland-domiciled accumulating UCITS ETFs (via IBKR or INDmoney) help avoid US estate tax and dividend tax drag.</p>
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/25 px-2 py-0.5 rounded-full">Defensive Hedge</span>
+              <span class="text-[11px] text-slate-400">Inflation &amp; Geopolitics</span>
+            </div>
+            <h3 class="text-sm font-semibold text-white">Gold ETFs &amp; Debt / FDs</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Keep 6–12 months of emergency cash in liquid funds/FDs first. A 5%–15% slice in Gold ETFs cushions rupee depreciation and oil/geopolitical spikes (Brent crude near $88.60/bbl as of Dec 28).</p>
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full">Pullback Strategy</span>
+              <span class="text-[11px] text-slate-400">Satellite (Optional)</span>
+            </div>
+            <h3 class="text-sm font-semibold text-white">Staged Buys on 5%–10% Dips</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Pair automated SIPs with a small reserve for deeper pullbacks (e.g., S&amp;P 500 dipped −11.8% in Dec 2026; Nvidia is down ~24% YTD while Apple is up ~28% YTD). Avoid reacting to single-day noise or investing money needed within 5 years.</p>
+          </div>
+
+          <div class="sm:col-span-2 rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-xs text-amber-100/90 leading-relaxed">
+            <strong>Important note:</strong> These are general asset-class frameworks for informational purposes only, not personalized SEBI-registered investment advice. Align any allocation with your goals, time horizon, tax slab, and risk tolerance—and consider consulting a qualified financial adviser.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <footer class="text-center text-[11px] text-slate-500 pt-2">
+      Sources: Nasdaq, S&amp;P Global, History of Market, Macrotrends, Economic Times, Motley Fool (US Dec 24–28, 2026); Business Standard, Kotak Neo, Trendlyne, HDFC SKY &amp; Upstox (India Dec 28, 2026). Static preview — edit prices manually or check your daily Gemini alert for fresh closes. <em>For informational purposes only; consult a qualified professional for financial or tax advice.</em>
+      <div id="liveQuoteStatus" class="text-[10px] text-slate-500 text-center py-2">US watchlist quotes • connecting to provider…</div>
+      <p class="text-[10px] text-slate-400 text-center pb-2">Watchlist quote refresh is subject to your data plan and provider delays. Historical charts and India values are not live feeds.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900/95 border border-sky-400/40 px-4 py-2.5 text-xs font-medium text-white shadow-xl toast-enter"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Grounded Snapshot Data (Dec 24-28, 2026) ----------
+      const DEFAULT_INDICES = [
+        { id: 'SPX', name: 'S&P 500', value: 7430.93, changePct: 0.71, sub: 'YTD +8.6% • High 7,818.93', isCurrency: false },
+        { id: 'IXIC', name: 'Nasdaq Composite', value: 25187.15, changePct: 0.60, sub: 'Dec 23 close: 24,745.98', isCurrency: false },
+        { id: 'DJI', name: 'Dow Jones (DJI)', value: 50539.15, changePct: 0.90, sub: '+432.69 pts (Dec 24 close)', isCurrency: false },
+        { id: 'VIX', name: 'CBOE VIX (Fear)', value: 14.82, changePct: -5.50, sub: '2026 avg 18.7 • Peak 35.9', isCurrency: false, invertColor: true }
+      ];
+
+      const MONTHLY_LABELS = ['Dec 25', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec 24'];
+      const SP500_MONTHLY = [6845.50, 6939.03, 6878.88, 6528.52, 7209.01, 7580.06, 7499.36, 7489.72, 7686.14, 7651.54, 7580.07, 7344.73, 7430.93];
+      const DJI_MONTHLY = [48063.29, 48892.47, 48977.92, 46341.51, 49652.14, 51032.46, 52319.20, 52485.03, 53185.90, 50906.05, 51770.31, 50823.73, 50539.15];
+
+      const NIFTY_DAILY_LABELS = ['Dec 10', 'Dec 11', 'Dec 14', 'Dec 15', 'Dec 16', 'Dec 17', 'Dec 18', 'Dec 21', 'Dec 22', 'Dec 23', 'Dec 28'];
+      const NIFTY_DAILY_CLOSES = [25719.45, 25921.80, 25931.50, 25900.60, 25666.70, 25660.25, 25728.55, 25562.55, 25465.20, 25526.00, 25390.65];
+      const NIFTY_QTR_LABELS = ['Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026'];
+      const NIFTY_QTR_RETURNS = [-14.54, 6.87, -5.22, 12.25];
+
+      const ALLOC_MODELS = {
+        conservative: { labels: ['India Core Equity', 'US Global Equity', 'Debt / Liquid / FD', 'Gold Hedge'], values: [30, 10, 45, 15], colors: ['#f7b286', '#93b9f8', '#b8bfd9', '#f7d584'] },
+        balanced:     { labels: ['India Core Equity', 'US Global Equity', 'Debt / Liquid / FD', 'Gold Hedge'], values: [45, 20, 25, 10], colors: ['#f7b286', '#93b9f8', '#b8bfd9', '#f7d584'] },
+        growth:       { labels: ['India Core Equity', 'US Global Equity', 'Debt / Liquid / FD', 'Gold Hedge'], values: [55, 30, 10, 5],  colors: ['#f7b286', '#93b9f8', '#b8bfd9', '#f7d584'] }
+      };
+
+      const DEFAULT_WATCHLIST = [
+        { id: 'w-aapl', symbol: 'AAPL', name: 'Apple Inc.', price: null, movePct: -0.67, ytdPct: 28.0 },
+        { id: 'w-amzn', symbol: 'AMZN', name: 'Amazon.com', price: 272.71, movePct: -0.55, ytdPct: 19.0 },
+        { id: 'w-meta', symbol: 'META', name: 'Meta Platforms', price: null, movePct: -1.46, ytdPct: 12.0 },
+        { id: 'w-msft', symbol: 'MSFT', name: 'Microsoft', price: null, movePct: -0.93, ytdPct: -3.0 },
+        { id: 'w-googl', symbol: 'GOOGL', name: 'Alphabet', price: 288.05, movePct: -1.66, ytdPct: -6.0 },
+        { id: 'w-tsla', symbol: 'TSLA', name: 'Tesla Inc.', price: null, movePct: -3.18, ytdPct: -12.5 },
+        { id: 'w-nvda', symbol: 'NVDA', name: 'Nvidia Corp.', price: 138.37, movePct: -2.44, ytdPct: -24.0 }
+      ];
+
+      const COMPLIANCE_ITEMS = [
+        { id: 'c-w8ben', label: 'Submit Form W-8BEN to broker (renew every 3 yrs for 25% dividend treaty rate)' },
+        { id: 'c-s0001', label: 'Use RBI Purpose Code S0001 for equity LRS remittances (no F&O / margin)' },
+        { id: 'c-fa', label: 'Disclose every US holding & cash balance in Schedule FA (Jan–Dec calendar year)' },
+        { id: 'c-f44', label: 'File Form No. 44 before ITR to claim Foreign Tax Credit on US dividends' },
+        { id: 'c-itr', label: 'File ITR-2 or ITR-3 (ITR-1 cannot be used with foreign assets)' },
+        { id: 'c-180', label: 'Reinvest or repatriate uninvested cash / sale proceeds within 180 days' }
+      ];
+
+      const STORAGE_KEY = 'us_market_pulse_state_v1';
+
+      let state = {
+        currency: 'USD',
+        fxRate: 93.44,
+        threshold: 1.0,
+        activeTab: 'overview',
+        activeChart: 'SP500',
+        activeNiftyChart: 'DAILY',
+        activeRisk: 'balanced',
+        miniView: false,
+        indices: JSON.parse(JSON.stringify(DEFAULT_INDICES)),
+        watchlist: JSON.parse(JSON.stringify(DEFAULT_WATCHLIST)),
+        checked: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.watchlist)) {
+              state.watchlist = parsed.watchlist;
+            }
+            if (parsed && typeof parsed.fxRate === 'number' && parsed.fxRate > 0) {
+              state.fxRate = parsed.fxRate;
+            }
+            if (parsed && typeof parsed.threshold === 'number') {
+              state.threshold = parsed.threshold;
+            }
+            if (parsed && parsed.checked && typeof parsed.checked === 'object') {
+              state.checked = parsed.checked;
+            }
+          }
+        } catch (e) {
+          // ignore storage errors in restricted previews
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            watchlist: state.watchlist,
+            fxRate: state.fxRate,
+            threshold: state.threshold,
+            checked: state.checked
+          }));
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function formatPrice(usdVal) {
+        if (usdVal === null || usdVal === undefined || Number.isNaN(usdVal)) return '—';
+        if (state.currency === 'INR') {
+          const inr = usdVal * state.fxRate;
+          return '₹' + inr.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        }
+        return '$' + usdVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatPct(val) {
+        if (val === null || val === undefined || Number.isNaN(val)) return '—';
+        const sign = val > 0 ? '+' : '';
+        return sign + val.toFixed(2) + '%';
+      }
+
+      // ---------- Live IST Clock & US Market Session Status ----------
+      function updateClockAndSession() {
+        const now = new Date();
+        const istFormatter = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+        document.getElementById('istClock').textContent = istFormatter.format(now) + ' IST';
+
+        // Compute US Eastern Time weekday/hour/minute accurately (handles EST/EDT automatically)
+        const etParts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          weekday: 'short',
+          hour: 'numeric',
+          minute: 'numeric',
+          hour12: false
+        }).formatToParts(now);
+
+        const partMap = {};
+        etParts.forEach(p => { partMap[p.type] = p.value; });
+        const wd = partMap.weekday;
+        const mins = (parseInt(partMap.hour, 10) % 24) * 60 + parseInt(partMap.minute, 10);
+
+        const badge = document.getElementById('marketStatusBadge');
+        const isWeekday = !['Sat', 'Sun'].includes(wd);
+        if (isWeekday && mins >= 570 && mins < 960) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>US Market Open';
+        } else if (isWeekday && mins >= 240 && mins < 570) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>US Pre-Market';
+        } else if (isWeekday && mins >= 960 && mins < 1200) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>After-Hours';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>US Market Closed';
+        }
+
+        // NSE/BSE session check (Mon–Fri, 9:15 AM – 3:30 PM IST)
+        const istParts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Kolkata',
+          weekday: 'short',
+          hour: 'numeric',
+          minute: 'numeric',
+          hour12: false
+        }).formatToParts(now);
+        const im = {};
+        istParts.forEach(p => { im[p.type] = p.value; });
+        const istWeekday = !['Sat', 'Sun'].includes(im.weekday);
+        const istMins = (parseInt(im.hour, 10) % 24) * 60 + parseInt(im.minute, 10);
+        const indBadge = document.getElementById('indiaStatusBadge');
+        if (indBadge) {
+          if (istWeekday && istMins >= 555 && istMins < 930) {
+            indBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            indBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>NSE Open';
+          } else {
+            indBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700';
+            indBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>NSE Closed';
+          }
+        }
+
+        const miniBig = document.getElementById('miniClockBig');
+        if (miniBig) {
+          miniBig.textContent = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }).format(now).toUpperCase();
+          document.getElementById('miniDateText').textContent = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(now);
+          const usText = badge.textContent.trim();
+          const nseText = indBadge ? indBadge.textContent.trim() : '';
+          document.getElementById('miniSessionLine').textContent = usText + ' • ' + nseText;
+        }
+      }
+
+      // ---------- Render Hero Index Cards & Alert Strip ----------
+      function renderIndicesAndAlerts() {
+        const grid = document.getElementById('indexCardsGrid');
+        const t = state.threshold;
+        grid.innerHTML = state.indices.map(idx => {
+          const isPositive = idx.changePct >= 0;
+          const colorClass = idx.invertColor
+            ? (isPositive ? 'text-rose-400' : 'text-emerald-400')
+            : (isPositive ? 'text-emerald-400' : 'text-rose-400');
+          const bgPill = idx.invertColor
+            ? (isPositive ? 'bg-rose-500/15 text-rose-300 border-rose-500/25' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25')
+            : (isPositive ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25' : 'bg-rose-500/15 text-rose-300 border-rose-500/25');
+
+          const hitAlert = !idx.invertColor && Math.abs(idx.changePct) >= t;
+          const alertDot = hitAlert
+            ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${idx.changePct > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${idx.changePct > 0 ? 'ALERT UP' : 'ALERT DOWN'}</span>`
+            : '';
+
+          return `
+            <div class="glass rounded-2xl p-4 flex flex-col gap-2 hover:border-slate-600/80 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-slate-400">${idx.name}</span>
+                ${alertDot}
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-2xl font-bold text-white tabular tracking-tight">${idx.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span class="text-xs font-semibold tabular px-2 py-0.5 rounded-lg border ${bgPill}">${formatPct(idx.changePct)}</span>
+              </div>
+              <span class="text-[11px] ${colorClass === 'text-emerald-400' ? 'text-slate-400' : 'text-slate-400'}">${idx.sub}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Summary pills for threshold triggers across indices + watchlist
+        const triggers = [];
+        state.indices.forEach(i => {
+          if (!i.invertColor && Math.abs(i.changePct) >= t) {
+            triggers.push({ label: i.id, move: i.changePct });
+          }
+        });
+        state.watchlist.forEach(w => {
+          if (Math.abs(w.movePct) >= t) {
+            triggers.push({ label: w.symbol, move: w.movePct });
+          }
+        });
+
+        const pillsEl = document.getElementById('alertSummaryPills');
+        if (triggers.length === 0) {
+          pillsEl.innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700">No items crossing ±' + t.toFixed(2) + '%</span>';
+        } else {
+          const shown = triggers.slice(0, 6).map(tr => {
+            const cls = tr.move >= 0
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+            return `<span class="px-2.5 py-1 rounded-lg font-medium border tabular ${cls}">${tr.label} ${formatPct(tr.move)}</span>`;
+          }).join('');
+          const more = triggers.length > 6 ? `<span class="text-slate-400">+${triggers.length - 6} more</span>` : '';
+          pillsEl.innerHTML = `<span class="text-slate-400">Triggered:</span>${shown}${more}`;
+        }
+      }
+
+      // ---------- Charts ----------
+      let trendChart = null;
+      let mag7Chart = null;
+
+      function renderTrendChart() {
+        const ctx = document.getElementById('indexTrendChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const isSp = state.activeChart === 'SP500';
+        const data = isSp ? SP500_MONTHLY : DJI_MONTHLY;
+        const label = isSp ? 'S&P 500 Close' : 'Dow Jones Close';
+        const stroke = isSp ? '#48b895' : '#6c95eb';
+        const fill = isSp ? 'rgba(110, 214, 180, 0.24)' : 'rgba(147, 185, 248, 0.26)';
+
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: MONTHLY_LABELS,
+            datasets: [{
+              label,
+              data,
+              borderColor: stroke,
+              backgroundColor: fill,
+              borderWidth: 2.5,
+              tension: 0.28,
+              fill: true,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: stroke
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#ffffff',
+                borderColor: 'rgba(167,155,220,0.45)',
+                borderWidth: 1,
+                titleColor: '#222947',
+                bodyColor: '#364063',
+                padding: 10
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#5c6788', font: { size: 11 } }
+              },
+              y: {
+                grid: { color: 'rgba(139, 128, 194, 0.16)' },
+                ticks: {
+                  color: '#5c6788',
+                  font: { size: 11 },
+                  callback: v => v.toLocaleString('en-US')
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderMag7Chart() {
+        const ctx = document.getElementById('mag7Chart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const labels = ['Apple (AAPL)', 'Amazon (AMZN)', 'Meta (META)', 'Microsoft (MSFT)', 'Alphabet (GOOGL)', 'Tesla (TSLA)', 'Nvidia (NVDA)'];
+        const values = [28, 19, 12, -3, -6, -12.5, -24];
+        const colors = values.map(v => v >= 0 ? 'rgba(104, 204, 170, 0.88)' : 'rgba(242, 140, 164, 0.88)');
+
+        if (mag7Chart) mag7Chart.destroy();
+        mag7Chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: '2026 YTD Return %',
+              data: values,
+              backgroundColor: colors,
+              borderRadius: 6,
+              barThickness: 20
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#ffffff',
+                borderColor: 'rgba(167,155,220,0.45)',
+                borderWidth: 1,
+                callbacks: { label: c => (c.raw > 0 ? '+' : '') + c.raw + '% YTD' }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(139, 128, 194, 0.16)' },
+                ticks: { color: '#5c6788', callback: v => v + '%' }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: '#364063', font: { size: 12, weight: 500 } }
+              }
+            }
+          }
+        });
+      }
+
+      let niftyChart = null;
+      let allocChart = null;
+      let compareChart = null;
+      let sipChart = null;
+
+      function renderNiftyChart() {
+        const ctx = document.getElementById('niftyChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const isDaily = state.activeNiftyChart === 'DAILY';
+        document.getElementById('niftyChartSubtitle').textContent = isDaily
+          ? 'December 2026 daily closing trend (Dec 10 – Dec 28)'
+          : 'Nifty 50 quarterly returns in 2026 (%)';
+
+        if (niftyChart) niftyChart.destroy();
+        if (isDaily) {
+          niftyChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: NIFTY_DAILY_LABELS,
+              datasets: [{
+                label: 'Nifty 50 Close',
+                data: NIFTY_DAILY_CLOSES,
+                borderColor: '#ee9a64',
+                backgroundColor: 'rgba(247, 178, 134, 0.26)',
+                borderWidth: 2.5,
+                tension: 0.25,
+                fill: true,
+                pointRadius: 3.5,
+                pointBackgroundColor: '#ee9a64'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#5c6788', font: { size: 11 } } },
+                y: { grid: { color: 'rgba(139,128,194,0.16)' }, ticks: { color: '#5c6788', callback: v => v.toLocaleString('en-IN') } }
+              }
+            }
+          });
+        } else {
+          niftyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: NIFTY_QTR_LABELS,
+              datasets: [{
+                label: 'Return %',
+                data: NIFTY_QTR_RETURNS,
+                backgroundColor: NIFTY_QTR_RETURNS.map(v => v >= 0 ? 'rgba(104, 204, 170, 0.88)' : 'rgba(242, 140, 164, 0.88)'),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => (c.raw > 0 ? '+' : '') + c.raw + '%' } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#364063', font: { size: 12 } } },
+                y: { grid: { color: 'rgba(139,128,194,0.16)' }, ticks: { color: '#5c6788', callback: v => v + '%' } }
+              }
+            }
+          });
+        }
+      }
+
+      function renderAllocChart() {
+        const ctx = document.getElementById('allocChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const m = ALLOC_MODELS[state.activeRisk];
+        if (allocChart) allocChart.destroy();
+        allocChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: m.labels,
+            datasets: [{ data: m.values, backgroundColor: m.colors, borderColor: '#ffffff', borderWidth: 3 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: c => c.label + ': ' + c.raw + '%' } }
+            }
+          }
+        });
+        document.getElementById('allocLegend').innerHTML = m.labels.map((lbl, i) => `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800">
+            <span class="flex items-center gap-1.5 text-slate-300 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${m.colors[i]}"></span>${lbl}</span>
+            <span class="font-semibold text-white tabular ml-1">${m.values[i]}%</span>
+          </div>
+        `).join('');
+      }
+
+
+      function renderMiniCardView() {
+        document.getElementById('miniFxRate').textContent = '₹' + state.fxRate.toFixed(2);
+        document.getElementById('miniThresholdBadge').textContent = '±' + state.threshold.toFixed(2) + '%';
+
+        const cards = [
+          { name: 'S&P 500', val: state.indices[0].value.toLocaleString('en-US', { maximumFractionDigits: 2 }), pct: state.indices[0].changePct },
+          { name: 'Nasdaq', val: state.indices[1].value.toLocaleString('en-US', { maximumFractionDigits: 2 }), pct: state.indices[1].changePct },
+          { name: 'Dow Jones', val: state.indices[2].value.toLocaleString('en-US', { maximumFractionDigits: 2 }), pct: state.indices[2].changePct },
+          { name: 'Nifty 50', val: '25,390.65', pct: 0.44 },
+          { name: 'Sensex', val: '82,519.08', pct: 0.41 },
+          { name: 'India VIX', val: '12.95', pct: 2.29 }
+        ];
+        document.getElementById('miniIndicesStack').innerHTML = cards.map(c => {
+          const cls = c.pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <div class="glass rounded-2xl p-3 flex flex-col gap-1">
+              <span class="text-[11px] text-slate-400">${c.name}</span>
+              <span class="text-base font-bold text-white tabular">${c.val}</span>
+              <span class="text-[11px] font-semibold tabular ${cls}">${formatPct(c.pct)}</span>
+            </div>
+          `;
+        }).join('');
+
+        const t = state.threshold;
+        const trig = [];
+        state.indices.forEach(i => { if (!i.invertColor && Math.abs(i.changePct) >= t) trig.push({ s: i.id, m: i.changePct }); });
+        state.watchlist.forEach(w => { if (Math.abs(w.movePct) >= t) trig.push({ s: w.symbol, m: w.movePct }); });
+        document.getElementById('miniAlertsList').innerHTML = trig.length === 0
+          ? '<span class="text-slate-500">No active triggers at ±' + t.toFixed(2) + '%</span>'
+          : trig.map(tr => `<span class="px-2 py-0.5 rounded-lg border tabular font-medium ${tr.m >= 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}">${tr.s} ${formatPct(tr.m)}</span>`).join('');
+
+        document.getElementById('miniWatchlistRows').innerHTML = state.watchlist.filter(w => w.price !== null).map(w => `
+          <div class="flex items-center justify-between py-1 border-b border-slate-800/60 last:border-0">
+            <div><span class="font-semibold text-white">${w.symbol}</span> <span class="${w.movePct >= 0 ? 'text-emerald-400' : 'text-rose-400'} tabular text-[11px] ml-1">${formatPct(w.movePct)}</span></div>
+            <div class="text-right tabular">
+              <div class="text-slate-100 font-semibold">$${w.price.toFixed(2)}</div>
+              <div class="text-[10px] text-sky-300">₹${Math.round(w.price * state.fxRate).toLocaleString('en-IN')} INR</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCompareChart() {
+        const ctx = document.getElementById('compareChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const labels = ['Start 2026', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 (Dec 2026)'];
+        const spIndexed = [100.00, 95.37, 109.55, 111.77, 108.55];
+        const niftyIndexed = [100.00, 85.46, 91.33, 86.56, 97.17];
+        if (compareChart) compareChart.destroy();
+        compareChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'S&P 500 (USD, Base 100)', data: spIndexed, borderColor: '#48b895', backgroundColor: 'rgba(16,185,129,0.1)', borderWidth: 2.5, tension: 0.22, pointRadius: 4 },
+              { label: 'Nifty 50 (INR, Base 100)', data: niftyIndexed, borderColor: '#ee9a64', backgroundColor: 'rgba(251,146,60,0.1)', borderWidth: 2.5, tension: 0.22, pointRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#364063', font: { size: 12 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#5c6788' } },
+              y: { grid: { color: 'rgba(139,128,194,0.16)' }, ticks: { color: '#5c6788' } }
+            }
+          }
+        });
+      }
+
+      function formatLakhCr(val) {
+        if (val >= 10000000) return '₹' + (val / 10000000).toFixed(2) + ' Cr';
+        if (val >= 100000) return '₹' + (val / 100000).toFixed(1) + ' L';
+        return '₹' + Math.round(val).toLocaleString('en-IN');
+      }
+
+      function updateSipPlanner() {
+        const monthly = Math.max(0, parseFloat(document.getElementById('sipTotalInput').value) || 0);
+        const years = Math.max(1, Math.min(35, parseInt(document.getElementById('sipYearsInput').value, 10) || 10));
+        const indiaPct = parseFloat(document.getElementById('sipSplitSlider').value) || 65;
+        const usPct = 100 - indiaPct;
+        const reservePct = parseFloat(document.getElementById('dipReserveSlider').value) || 20;
+        const triggerPct = parseFloat(document.getElementById('dipTriggerSlider').value) || 5;
+        const cagr = parseFloat(document.getElementById('sipCagrSlider').value) || 11;
+
+        document.getElementById('sipSplitLabel').textContent = `${indiaPct}% India / ${usPct}% US`;
+        document.getElementById('dipReserveLabel').textContent = `${reservePct}%`;
+        document.getElementById('dipTriggerLabel').textContent = `−${triggerPct.toFixed(1)}%`;
+        document.getElementById('sipCagrLabel').textContent = `${cagr.toFixed(1)}%`;
+
+        const activeSip = monthly * (1 - reservePct / 100);
+        const indiaSip = activeSip * (indiaPct / 100);
+        const usSip = activeSip * (usPct / 100);
+        const reserveAmt = monthly * (reservePct / 100);
+
+        document.getElementById('sipIndiaOut').textContent = '₹' + Math.round(indiaSip).toLocaleString('en-IN');
+        document.getElementById('sipUsOut').textContent = '₹' + Math.round(usSip).toLocaleString('en-IN');
+        document.getElementById('sipUsUsdOut').textContent = '≈ $' + Math.round(usSip / state.fxRate).toLocaleString('en-US') + '/mo';
+        document.getElementById('sipReserveOut').textContent = '₹' + Math.round(reserveAmt).toLocaleString('en-IN');
+
+        // Live Buy-Zone cards against verified 2026 highs
+        const spDist = ((7430.93 - 7818.93) / 7818.93) * 100;   // -4.96%
+        const nDist = ((25390.65 - 26373.20) / 26373.20) * 100; // -3.73%
+        const zones = [
+          { name: 'S&P 500', cur: '7,430.93', high: '7,818.93', target: (7818.93 * (1 - triggerPct / 100)).toFixed(0), dist: spDist },
+          { name: 'Nifty 50', cur: '25,390.65', high: '26,373.20', target: (26373.20 * (1 - triggerPct / 100)).toFixed(0), dist: nDist }
+        ];
+        document.getElementById('buyZoneCards').innerHTML = zones.map(z => {
+          const inZone = Math.abs(z.dist) >= triggerPct;
+          const badge = inZone
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">IN BUY ZONE</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">HOLD / SIP</span>';
+          return `
+            <div class="rounded-xl bg-slate-900/70 border ${inZone ? 'border-emerald-500/40' : 'border-slate-800'} p-3 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="font-semibold text-white">${z.name}</span>${badge}</div>
+              <div class="text-slate-300 tabular">Current: <strong>${z.cur}</strong> <span class="text-rose-400">(${z.dist.toFixed(2)}% from high)</span></div>
+              <div class="text-[11px] text-slate-400 tabular">2026 High: ${z.high} • Target (−${triggerPct.toFixed(1)}%): <strong class="text-sky-300">${Number(z.target).toLocaleString('en-US')}</strong></div>
+            </div>
+          `;
+        }).join('');
+
+        // Compounding chart (monthly compounding)
+        const r = cagr / 100 / 12;
+        const labels = [];
+        const investedSeries = [];
+        const totalSeries = [];
+        for (let y = 1; y <= years; y++) {
+          const n = y * 12;
+          const inv = monthly * n;
+          const fv = r > 0 ? monthly * ((Math.pow(1 + r, n) - 1) / r) * (1 + r) : inv;
+          labels.push('Yr ' + y);
+          investedSeries.push(Math.round(inv));
+          totalSeries.push(Math.round(fv));
+        }
+        document.getElementById('sipFutureVal').textContent = formatLakhCr(totalSeries[totalSeries.length - 1]);
+
+        const ctx = document.getElementById('sipChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        if (sipChart) sipChart.destroy();
+        sipChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Total Invested', data: investedSeries, backgroundColor: 'rgba(184, 191, 217, 0.78)', borderRadius: 4 },
+              { label: 'Est. Value', data: totalSeries, backgroundColor: 'rgba(104, 204, 170, 0.85)', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#364063', font: { size: 11 } } }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + formatLakhCr(c.raw) } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#5c6788', font: { size: 10 } } },
+              y: { grid: { color: 'rgba(139,128,194,0.16)' }, ticks: { color: '#5c6788', font: { size: 10 }, callback: v => formatLakhCr(v) } }
+            }
+          }
+        });
+      }
+
+      // ---------- Watchlist Render & Actions ----------
+      function renderWatchlist() {
+        const body = document.getElementById('watchlistBody');
+        const t = state.threshold;
+        if (state.watchlist.length === 0) {
+          body.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No tickers in your watchlist. Add one below!</td></tr>';
+          return;
+        }
+        body.innerHTML = state.watchlist.map(w => {
+          const moveCls = w.movePct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          const ytdCls = (w.ytdPct === null || w.ytdPct === undefined)
+            ? 'text-slate-500'
+            : (w.ytdPct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+          let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-800 text-slate-400 border border-slate-700">Quiet</span>';
+          if (w.movePct >= t) {
+            badge = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">Alert: Higher</span>';
+          } else if (w.movePct <= -t) {
+            badge = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-rose-500/15 text-rose-300 border border-rose-500/30 font-medium">Alert: Lower</span>';
+          }
+
+          return `
+            <tr class="hover:bg-slate-800/35 transition">
+              <td class="py-3 pr-3">
+                <div class="font-semibold text-white">${w.symbol}</div>
+                <div class="text-[11px] text-slate-400">${w.name}</div>
+              </td>
+              <td class="py-3 px-3 tabular">
+                ${w.price === null || w.price === undefined || Number.isNaN(w.price)
+                  ? '<span class="text-slate-500">—</span>'
+                  : state.currency === 'INR'
+                    ? `<div class="text-slate-100 font-semibold">₹${(w.price * state.fxRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div><div class="text-[11px] text-slate-400 mt-0.5">$${w.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</div>`
+                    : `<div class="text-slate-100 font-semibold">$${w.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div><div class="text-[11px] text-sky-300/90 mt-0.5">₹${(w.price * state.fxRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })} INR</div>`
+                }
+              </td>
+              <td class="py-3 px-3 tabular font-semibold ${moveCls}">${formatPct(w.movePct)}</td>
+              <td class="py-3 px-3 tabular font-medium ${ytdCls}">${w.ytdPct === null || w.ytdPct === undefined ? '—' : formatPct(w.ytdPct)}</td>
+              <td class="py-3 px-3">${badge}</td>
+              <td class="py-3 pl-3 text-right">
+                <button type="button" data-remove-id="${w.id}" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/10 transition" aria-label="Remove ${w.symbol}">
+                  <i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- India Investor Calculators ----------
+      function updateIndiaCalcs() {
+        const remitInr = Math.max(0, parseFloat(document.getElementById('remitInrInput').value) || 0);
+        const markupPct = parseFloat(document.getElementById('markupSlider').value) || 1.0;
+        const wireFee = Math.max(0, parseFloat(document.getElementById('wireFeeInput').value) || 0);
+        const fx = Math.max(1, state.fxRate);
+
+        document.getElementById('markupLabel').textContent = markupPct.toFixed(1) + '%';
+
+        const tcsThreshold = 1000000; // ₹10 lakh
+        const tcs = remitInr > tcsThreshold ? (remitInr - tcsThreshold) * 0.20 : 0;
+        const afterTcs = Math.max(0, remitInr - tcs);
+        const effectiveWire = remitInr > 0 ? Math.min(wireFee, afterTcs) : 0;
+        const forexBase = Math.max(0, afterTcs - effectiveWire);
+        const forexCost = forexBase * (markupPct / 100);
+        const netInrConverted = Math.max(0, forexBase - forexCost);
+        const usdReceived = netInrConverted / fx;
+        const lrsPct = (remitInr / fx) / 250000 * 100;
+
+        document.getElementById('calcTcs').textContent = '₹' + Math.round(tcs).toLocaleString('en-IN');
+        document.getElementById('calcFees').textContent = '₹' + Math.round(forexCost + effectiveWire).toLocaleString('en-IN');
+        document.getElementById('calcUsd').textContent = '$' + Math.round(usdReceived).toLocaleString('en-US');
+        document.getElementById('calcLrsPct').textContent = lrsPct.toFixed(1) + '%';
+
+        // Estate tax gauge
+        const portUsd = Math.max(0, parseFloat(document.getElementById('portfolioUsdInput').value) || 0);
+        const pct = Math.min(100, (portUsd / 60000) * 100);
+        const bar = document.getElementById('estateBar');
+        const label = document.getElementById('estatePctLabel');
+        const msg = document.getElementById('estateMessage');
+
+        bar.style.width = pct.toFixed(0) + '%';
+        if (portUsd > 60000) {
+          const excess = portUsd - 60000;
+          bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+          label.className = 'font-semibold text-rose-400 tabular';
+          label.textContent = 'Over limit (+$' + Math.round(excess).toLocaleString('en-US') + ')';
+          msg.className = 'rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-200 leading-relaxed';
+          msg.textContent = 'Exceeds the $60,000 US-situs exemption by $' + Math.round(excess).toLocaleString('en-US') + '. Amounts above $60,000 can face up to 40% US estate tax. Consider Ireland-domiciled UCITS ETFs, GIFT City funds, or domestic FoFs to mitigate exposure.';
+        } else if (portUsd >= 45000) {
+          bar.className = 'h-full rounded-full bg-amber-400 transition-all duration-300';
+          label.className = 'font-semibold text-amber-400 tabular';
+          label.textContent = ((portUsd / 60000) * 100).toFixed(0) + '% used';
+          msg.className = 'rounded-xl bg-amber-500/10 border border-amber-500/25 p-3 text-xs text-amber-200 leading-relaxed';
+          msg.textContent = 'Approaching the $60,000 exemption threshold. Plan future core allocations carefully if scaling beyond $60,000.';
+        } else {
+          bar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-300';
+          label.className = 'font-semibold text-emerald-400 tabular';
+          label.textContent = ((portUsd / 60000) * 100).toFixed(0) + '% used';
+          msg.className = 'rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-200 leading-relaxed';
+          msg.textContent = 'Within the $60,000 US estate tax exemption threshold ($' + Math.round(60000 - portUsd).toLocaleString('en-US') + ' headroom remaining).';
+        }
+      }
+
+      function renderComplianceChecklist() {
+        const container = document.getElementById('complianceList');
+        container.innerHTML = COMPLIANCE_ITEMS.map(item => {
+          const isChecked = !!state.checked[item.id];
+          return `
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
+              <input type="checkbox" data-check-id="${item.id}" ${isChecked ? 'checked' : ''} class="mt-0.5 rounded border-slate-600 bg-slate-800 text-sky-400 focus:ring-0" />
+              <span class="${isChecked ? 'line-through text-slate-500' : 'text-slate-200'} leading-snug">${item.label}</span>
+            </label>
+          `;
+        }).join('');
+      }
+
+      // ---------- Tab Switching ----------
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + tabId);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tabId;
+          btn.className = active
+            ? 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium bg-sky-500/20 text-sky-300 border border-sky-400/30 transition flex items-center gap-2'
+            : 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent transition flex items-center gap-2';
+        });
+        if (tabId === 'compare') renderCompareChart();
+        if (tabId === 'sip-planner') updateSipPlanner();
+        if (tabId === 'india-market') renderNiftyChart();
+        if (tabId === 'invest-guide') renderAllocChart();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        document.getElementById('fxRateInput').addEventListener('input', e => {
+          const val = parseFloat(e.target.value);
+          if (val >= 50 && val <= 150) {
+            state.fxRate = val;
+            saveState();
+            renderWatchlist();
+            updateIndiaCalcs();
+            updateSipPlanner();
+            renderMiniCardView();
+          }
+        });
+
+        document.getElementById('currUsdBtn').addEventListener('click', () => {
+          state.currency = 'USD';
+          document.getElementById('currUsdBtn').className = 'px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 transition';
+          document.getElementById('currInrBtn').className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+          renderWatchlist();
+        });
+        document.getElementById('currInrBtn').addEventListener('click', () => {
+          state.currency = 'INR';
+          document.getElementById('currInrBtn').className = 'px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 transition';
+          document.getElementById('currUsdBtn').className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+          renderWatchlist();
+        });
+
+        document.getElementById('thresholdSlider').addEventListener('input', e => {
+          state.threshold = parseFloat(e.target.value);
+          document.getElementById('thresholdLabel').textContent = '±' + state.threshold.toFixed(2) + '%';
+          saveState();
+          renderIndicesAndAlerts();
+          renderWatchlist();
+          renderMiniCardView();
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        document.getElementById('chartSpBtn').addEventListener('click', () => {
+          state.activeChart = 'SP500';
+          document.getElementById('chartSpBtn').className = 'px-3 py-1 rounded-md bg-emerald-500/20 text-emerald-300 transition';
+          document.getElementById('chartDjiBtn').className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition';
+          renderTrendChart();
+        });
+        document.getElementById('chartDjiBtn').addEventListener('click', () => {
+          state.activeChart = 'DJI';
+          document.getElementById('chartDjiBtn').className = 'px-3 py-1 rounded-md bg-sky-500/20 text-sky-300 transition';
+          document.getElementById('chartSpBtn').className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition';
+          renderTrendChart();
+        });
+
+        // Mini Card View toggle
+        document.getElementById('miniViewToggle').addEventListener('click', () => {
+          state.miniView = !state.miniView;
+          document.getElementById('miniCardView').classList.toggle('hidden', !state.miniView);
+          document.getElementById('fullDashboardContent').classList.toggle('hidden', state.miniView);
+          document.getElementById('miniViewLabel').textContent = state.miniView ? 'Full Dashboard' : 'Mini Card View';
+          if (state.miniView) renderMiniCardView();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        // SIP & Buy-the-Dip listeners
+        ['sipTotalInput', 'sipYearsInput', 'sipSplitSlider', 'dipReserveSlider', 'dipTriggerSlider', 'sipCagrSlider'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateSipPlanner);
+        });
+
+        // Nifty chart toggle
+        document.getElementById('niftyDailyBtn').addEventListener('click', () => {
+          state.activeNiftyChart = 'DAILY';
+          document.getElementById('niftyDailyBtn').className = 'px-3 py-1 rounded-md bg-orange-500/20 text-orange-300 transition';
+          document.getElementById('niftyQtrBtn').className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition';
+          renderNiftyChart();
+        });
+        document.getElementById('niftyQtrBtn').addEventListener('click', () => {
+          state.activeNiftyChart = 'QTR';
+          document.getElementById('niftyQtrBtn').className = 'px-3 py-1 rounded-md bg-orange-500/20 text-orange-300 transition';
+          document.getElementById('niftyDailyBtn').className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition';
+          renderNiftyChart();
+        });
+
+        // Risk profile allocation toggle
+        document.querySelectorAll('.risk-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeRisk = btn.getAttribute('data-risk');
+            document.querySelectorAll('.risk-btn').forEach(b => {
+              const active = b.getAttribute('data-risk') === state.activeRisk;
+              b.className = active
+                ? 'risk-btn px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 transition'
+                : 'risk-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition';
+            });
+            renderAllocChart();
+          });
+        });
+
+        // Simulator buttons
+        document.getElementById('simDropBtn').addEventListener('click', () => {
+          state.indices = state.indices.map(i => ({
+            ...i,
+            changePct: i.invertColor ? +(i.changePct + 8.5).toFixed(2) : -2.0
+          }));
+          state.watchlist = state.watchlist.map(w => ({ ...w, movePct: -2.0 }));
+          renderIndicesAndAlerts();
+          renderWatchlist();
+          showToast('Simulated a −2.00% pullback across indices & watchlist');
+        });
+        document.getElementById('simRallyBtn').addEventListener('click', () => {
+          state.indices = state.indices.map(i => ({
+            ...i,
+            changePct: i.invertColor ? -4.2 : 1.5
+          }));
+          state.watchlist = state.watchlist.map(w => ({ ...w, movePct: 1.5 }));
+          renderIndicesAndAlerts();
+          renderWatchlist();
+          showToast('Simulated a +1.50% rally across indices & watchlist');
+        });
+        document.getElementById('simResetBtn').addEventListener('click', () => {
+          state.indices = JSON.parse(JSON.stringify(DEFAULT_INDICES));
+          state.watchlist = JSON.parse(JSON.stringify(DEFAULT_WATCHLIST));
+          saveState();
+          renderIndicesAndAlerts();
+          renderWatchlist();
+          showToast('Reset to Dec 24–28, 2026 verified snapshot');
+        });
+
+        // Watchlist remove (delegated)
+        document.getElementById('watchlistBody').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-remove-id]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-remove-id');
+          state.watchlist = state.watchlist.filter(w => w.id !== id);
+          saveState();
+          renderWatchlist();
+          renderIndicesAndAlerts();
+          showToast('Removed ticker from watchlist');
+        });
+
+        // Add ticker form
+        document.getElementById('addTickerForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const symbol = document.getElementById('newSymbol').value.trim().toUpperCase();
+          const name = document.getElementById('newName').value.trim();
+          const priceRaw = document.getElementById('newPrice').value.trim();
+          const movePct = parseFloat(document.getElementById('newMove').value) || 0;
+          if (!symbol || !name) return;
+          state.watchlist.push({
+            id: 'w-' + Date.now(),
+            symbol,
+            name,
+            price: priceRaw === '' ? null : parseFloat(priceRaw),
+            movePct,
+            ytdPct: null
+          });
+          saveState();
+          e.target.reset();
+          document.getElementById('newMove').value = '0.00';
+          renderWatchlist();
+          renderIndicesAndAlerts();
+          showToast(`Added ${symbol} to watchlist`);
+        });
+
+        // India Calc listeners
+        document.getElementById('remitInrInput').addEventListener('input', updateIndiaCalcs);
+        document.getElementById('markupSlider').addEventListener('input', updateIndiaCalcs);
+        document.getElementById('wireFeeInput').addEventListener('input', updateIndiaCalcs);
+        document.getElementById('portfolioUsdInput').addEventListener('input', updateIndiaCalcs);
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('remitInrInput').value = btn.getAttribute('data-preset');
+            updateIndiaCalcs();
+          });
+        });
+
+        document.getElementById('complianceList').addEventListener('change', e => {
+          const cb = e.target;
+          const id = cb.getAttribute('data-check-id');
+          if (!id) return;
+          state.checked[id] = cb.checked;
+          saveState();
+          renderComplianceChecklist();
+        });
+      }
+
+      // ---------- Live quotes: one REST snapshot, then continuous server-pushed ticks ----------
+      async function refreshLiveQuotes() {
+        const symbols = [...new Set(state.watchlist.map(item => item.symbol).filter(Boolean))];
+        await Promise.all(symbols.map(async symbol => {
+          try {
+            const response = await fetch('/api/quote/' + encodeURIComponent(symbol), { cache: 'no-store' });
+            const quote = await response.json();
+            if (!response.ok || !Number.isFinite(quote.price)) return;
+            const item = state.watchlist.find(w => w.symbol === symbol);
+            if (item) {
+              item.price = quote.price;
+              item.previousClose = Number(quote.previous_close) || item.previousClose || null;
+              item.movePct = Number.isFinite(quote.percent_change) ? quote.percent_change : item.movePct;
+            }
+          } catch (_) { /* Keep the last known value if the provider is unavailable. */ }
+        }));
+        renderWatchlist();
+        saveState();
+      }
+
+      function connectLivePriceFeed() {
+        const stamp = document.getElementById('liveQuoteStatus');
+        if (!('EventSource' in window)) {
+          if (stamp) stamp.textContent = 'Live streaming is not supported by this browser.';
+          return;
+        }
+        const feed = new EventSource('/api/stream');
+        feed.addEventListener('status', event => {
+          let info = {}; try { info = JSON.parse(event.data); } catch (_) {}
+          if (stamp) stamp.textContent = info.state === 'connected'
+            ? 'Live stream connected • waiting for market ticks'
+            : 'Live stream: ' + (info.state || 'connecting');
+        });
+        feed.addEventListener('price', event => {
+          let tick; try { tick = JSON.parse(event.data); } catch (_) { return; }
+          const item = state.watchlist.find(w => w.symbol === tick.symbol);
+          if (!item || !Number.isFinite(tick.price)) return;
+          item.price = tick.price;
+          if (item.previousClose > 0) item.movePct = ((tick.price - item.previousClose) / item.previousClose) * 100;
+          renderWatchlist();
+          saveState();
+          if (stamp) stamp.textContent = 'Live price tick • ' + tick.symbol + ' • ' + new Date().toLocaleTimeString();
+        });
+        feed.addEventListener('provider', event => {
+          let info = {}; try { info = JSON.parse(event.data); } catch (_) {}
+          if (stamp) stamp.textContent = 'Provider response: ' + (info.status || info.event || 'check server logs');
+        });
+        feed.onerror = () => {
+          if (stamp) stamp.textContent = 'Live stream reconnecting…';
+        };
+      }
+
+      // ---------- Init ----------
+      window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        document.getElementById('fxRateInput').value = state.fxRate.toFixed(2);
+        document.getElementById('thresholdSlider').value = state.threshold;
+        document.getElementById('thresholdLabel').textContent = '±' + state.threshold.toFixed(2) + '%';
+
+        updateClockAndSession();
+        setInterval(updateClockAndSession, 1000);
+
+        renderIndicesAndAlerts();
+        renderWatchlist();
+        renderComplianceChecklist();
+        updateIndiaCalcs();
+        renderTrendChart();
+        renderMag7Chart();
+        renderCompareChart();
+        updateSipPlanner();
+        renderNiftyChart();
+        renderAllocChart();
+        renderMiniCardView();
+        bindEvents();
+        refreshLiveQuotes();
+        connectLivePriceFeed();
+
+        if (window.lucide) lucide.createIcons();
+      });
+    })();
+  </script>
+</body>
+</html>
